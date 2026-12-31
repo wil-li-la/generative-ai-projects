@@ -1,0 +1,8 @@
+# Same as exp_01_baseline but with weighted_sampler imbalance handling.
+# Goal: lift Macro F1 by giving minority classes (Number, Temporal) equal draw
+# probability per training step.
+run:
+  name: exp_02_weighted_sampler
+
+imbalance:
+  strategy: weighted_sampler

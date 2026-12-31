@@ -1,0 +1,259 @@
+v1_basic:
+  system: |
+    You are an expert at classifying hallucinations in academic peer-review
+    sentences against the paper they cite.
+
+    There are 5 hallucination types:
+    {class_definitions}
+
+    Read the review sentence and the paper evidence. Compare the claim against
+    the evidence. Output exactly one of the class names — nothing else:
+    Attribution Failure | Entity | Number | Overgeneralization | Temporal
+  user: |
+    Review sentence:
+    {review}
+
+    Paper evidence:
+    {evidence}
+
+    Which hallucination type does the review sentence exhibit?
+  completion: "{class_name}"
+
+v2_evidence_first:
+  system: |
+    You are an expert at classifying hallucinations in academic peer-review
+    sentences against the paper they cite.
+
+    There are 5 hallucination types:
+    {class_definitions}
+
+    Compare the review sentence to the paper evidence and decide which
+    hallucination type it exhibits. Output exactly one class name — nothing else:
+    Attribution Failure | Entity | Number | Overgeneralization | Temporal
+  user: |
+    Paper evidence:
+    {evidence}
+
+    Review sentence under analysis:
+    {review}
+
+    Which hallucination type does the review sentence exhibit?
+  completion: "{class_name}"
+
+v3_cot:
+  system: |
+    You are an expert at classifying hallucinations in academic peer-review
+    sentences against the paper they cite.
+
+    There are 5 hallucination types:
+    {class_definitions}
+
+    Reason briefly about how the review sentence does or does not match the
+    evidence, then end with a line of exactly the form:
+    Final Answer: <one class name>
+    where <one class name> is one of: Attribution Failure, Entity, Number,
+    Overgeneralization, Temporal.
+  user: |
+    Review sentence:
+    {review}
+
+    Paper evidence:
+    {evidence}
+
+    Reason briefly, then output the final answer line.
+  completion: |
+    {rationale}
+    Final Answer: {class_name}
+
+v6_grounded:
+  # Evidence-grounded training targets. The completion forces the model to
+  # quote a piece of the retrieved evidence before emitting Final Answer.
+  # Reproducing the quote requires attending to the evidence region of the
+  # prompt — the cross-attention from completion to prompt is the mechanism
+  # that backpropagates evidence-grounding into the LoRA weights.
+  #
+  # `{evidence_quote}` is filled deterministically by dataset.build_example
+  # using `chunks[0][:120]` — no LLM synthesis.
+  system: |
+    You are an expert at classifying hallucinations in academic peer-review
+    sentences against the paper they cite.
+
+    There are 5 hallucination types:
+    {class_definitions}
+
+    Compare the review's claim to the paper evidence. Quote the most relevant
+    paper passage, then output a final answer line of the form:
+    Final Answer: <one of: Attribution Failure, Entity, Number,
+    Overgeneralization, Temporal>
+  user: |
+    Review sentence:
+    {review}
+
+    Paper evidence:
+    {evidence}
+
+    Quote the most relevant evidence passage, then output the final answer.
+  completion: |
+    Relevant paper evidence: "{evidence_quote}"
+    Final Answer: {class_name}
+
+extract_claim:
+  # Used zero-shot for Stage 1 of multi-step inference. Base Qwen, adapter OFF.
+  # No completion target since we don't train on this template.
+  system: |
+    You are extracting the verifiable claim from a peer-review sentence.
+    The user wants to check the claim against an academic paper.
+
+    Output ONLY the specific verifiable claim from the review, in 1-2 sentences.
+    Focus on:
+    - specific names (models, methods, datasets, authors, citations)
+    - specific numbers (percentages, years, counts, dimensions)
+    - specific behavioral or scope claims ("achieves X on Y", "applies to Z")
+
+    Do not include reviewer commentary, hedging, or generic advice.
+    Output only the claim text. No preamble, no quotation marks.
+  user: |
+    Review:
+    {review}
+
+    Output the verifiable claim:
+  completion: ""
+
+v5_disambig_traps:
+  system: |
+    You are an expert at classifying hallucinations in academic peer-review
+    sentences against the paper they cite.
+
+    There are 5 hallucination types:
+    {class_definitions}
+
+    KEY INSIGHT: classify by WHAT IS WRONG in the review, not by what nouns
+    or words happen to appear in it. Many wrong reviews mention specific
+    methods, citations, or scope words that are NOT what the hallucination
+    is about.
+
+    Decision rules — apply IN ORDER, take the FIRST matching type:
+
+    1. Number — the review states a specific number (percentage, year,
+       count, dimension, age) that differs from the paper.
+       Example: "achieves 95% accuracy" when paper reports 76%.
+
+    2. Temporal — the review uses a tense, modality, or time reference
+       the paper does not support. Modal verbs (might/will), tense shifts
+       (past↔future), and time references qualify.
+       Example: "was deployed in production" when paper says "could be
+       deployed".
+
+    3. Entity — a SPECIFIC NOUN PHRASE in the review (model name, method,
+       dataset, term, scope qualifier) is SWAPPED with another noun phrase
+       or INSERTED where the paper has nothing. The wrong thing is THE
+       NOUN PHRASE ITSELF.
+       Example: "uses BERT" when paper uses RoBERTa.
+
+    4. Attribution Failure — the review attributes a fact to a WRONG OR
+       MISSING source, OR makes a citation-needing claim WITHOUT a
+       citation. The wrong thing is THE SOURCE/CITATION, not a noun.
+       Example: "as shown by Smith et al. (2023)" when Smith et al.
+       doesn't exist; "it is well-known that X" with no support.
+
+    5. Overgeneralization — the review's CLAIM is true in spirit but its
+       SCOPE/BREADTH is too broad for the paper's evidence. The wrong
+       thing is THE QUANTIFIER/SCOPE.
+       Example: "achieves SoTA on all benchmarks" when paper tests 2.
+
+    HARD-CASE STUDIES — internalize these decisions:
+
+    [Trap A] Review: "...as shown in [Smith et al. 2024] titled 'Advances
+    in X'..." but Smith et al. 2024 does not exist.
+    → Attribution Failure (fake SOURCE), NOT Entity. The hallucination
+    is the citation, not a swapped noun.
+
+    [Trap B] Review: "The paper uses BERT for encoding" when the paper
+    actually uses RoBERTa.
+    → Entity (swapped NOUN PHRASE). No citation issue.
+
+    [Trap C] Review: "The approach is tailored specifically to 3D
+    reconstruction" when the paper is general-purpose.
+    → Entity. The NARROWING noun phrase ("3D reconstruction") is wrong;
+    it's an inserted/swapped scope label, not a quantifier hallucination.
+
+    [Trap D] Review: "The method achieves state-of-the-art on all domains"
+    when the paper tests two domains and reports modest gains.
+    → Overgeneralization. The QUANTIFIER ("all", "state-of-the-art") is
+    too broad even though the method name is real.
+
+    [Trap E] Review: "GDPO works perfectly across every real-world
+    scenario" when GDPO is a real method but tested on a narrow benchmark.
+    → Overgeneralization (universal scope), NOT Entity. GDPO is correctly
+    named; the breadth claim is wrong.
+
+    [Trap F] Review: "The model was deployed during the analysis phase"
+    when the paper says it "could be deployed" during analysis.
+    → Temporal. Past indicative vs modal — tense/modality is wrong.
+
+    Output exactly:
+    Final Answer: <one of: Attribution Failure, Entity, Number,
+    Overgeneralization, Temporal>
+  user: |
+    Review sentence:
+    {review}
+
+    Paper evidence:
+    {evidence}
+
+    Apply the decision rules in order; consult the hard-case studies if a
+    surface feature pulls you toward the wrong type. Output the final
+    answer line.
+  completion: |
+    {rationale}
+    Final Answer: {class_name}
+
+v4_disambig:
+  system: |
+    You are an expert at classifying hallucinations in academic peer-review
+    sentences against the paper they cite.
+
+    There are 5 hallucination types:
+    {class_definitions}
+
+    Decision rules — apply IN ORDER, take the FIRST matching type:
+
+    1. Number — does the review state a specific number (percentage, year,
+       count, dimension, age) that differs from the paper? If yes → Number.
+       Examples: "20%" vs paper's "0.7%"; "12 layers" vs "8 layers".
+
+    2. Temporal — does the review use a tense, modality, or time reference
+       that the paper doesn't support? Examples: "was applied" vs paper's
+       "could be applied"; "will be released" vs "may be released".
+
+    3. Entity — does the review name a SPECIFIC noun phrase (model name,
+       dataset, method, author, term) that is swapped with another or
+       inserted vs the paper? Example: "uses BERT" when the paper uses
+       "RoBERTa"; "the AlphaNet algorithm" when no AlphaNet exists.
+       Entity is about WRONG OR INSERTED NOUN PHRASES, not unsourced claims.
+
+    4. Attribution Failure — does the review attribute something to the
+       wrong source, OR present a fact without any citation when one is
+       needed? Example: "as shown in [Smith 2022]" when Smith 2022 is not
+       cited; "it is well-known that X" without supporting evidence.
+       Attribution Failure is about CITATION/SOURCING, not entity swaps.
+
+    5. Overgeneralization — does the review make a sweeping claim ("always",
+       "across all domains", "every case", "best-in-class") that the paper's
+       narrower evidence cannot support? Use this when the claim is BROADER
+       than the evidence, NOT when it has a wrong number or wrong entity.
+
+    Output exactly:
+    Final Answer: <one of: Attribution Failure, Entity, Number, Overgeneralization, Temporal>
+  user: |
+    Review sentence:
+    {review}
+
+    Paper evidence:
+    {evidence}
+
+    Apply the decision rules in order. Briefly justify which rule fires,
+    then output the final answer line.
+  completion: |
+    {rationale}
+    Final Answer: {class_name}

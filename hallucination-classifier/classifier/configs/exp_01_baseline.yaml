@@ -1,0 +1,5 @@
+# Smallest possible run that exercises the full pipeline. Override anything in default.yaml.
+run:
+  name: exp_01_baseline
+
+# Everything else inherits from default.yaml.

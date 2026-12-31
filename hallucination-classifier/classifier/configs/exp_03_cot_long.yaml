@@ -1,0 +1,15 @@
+# 1500 steps + CoT prompt + weighted_sampler.
+# Same context window as the smoke runs (2048 / 2000 chars, 0% truncation),
+# so the gain — if any — comes from more learning + a structured output format.
+run:
+  name: exp_03_cot_long
+
+prompt:
+  template: v3_cot
+
+imbalance:
+  strategy: weighted_sampler
+
+# Inference needs more headroom for CoT output (rationale + final answer line).
+inference:
+  max_new_tokens: 64

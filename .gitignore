@@ -1,0 +1,21 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.env
+.DS_Store
+wandb/
+# data and outputs are not part of this repo
+/pathology-qa-lora/dataset/
+/pathology-qa-lora/saved_models/
+/hallucination-classifier/data/
+/hallucination-classifier/cache/
+/hallucination-classifier/runs/
+/hallucination-classifier/classifier/adapter_checkpoint/
+/hallucination-classifier/classifier/predictions*.csv
+/conditional-diffusion/data/
+/conditional-diffusion/ref/
+/conditional-diffusion/outputs/
+/conditional-diffusion/generated_images/
+*.pth
+*.safetensors

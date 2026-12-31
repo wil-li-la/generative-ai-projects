@@ -1,0 +1,35 @@
+# Bundle: retrieval+rerank, longer training, bigger LoRA, lower LR.
+#
+# Hypothesis: exp_05 (retrieval, no rerank, 1500 steps) underperformed because
+# (a) the model didn't have enough steps to learn the chunked-evidence format,
+# (b) raw bi-encoder top-5 includes noisy chunks. Adding cross-encoder rerank
+# sharpens the evidence; doubling steps + r=32 gives the model capacity and
+# time to use it; lower LR keeps training stable.
+run:
+  name: exp_06_retrieval_rerank_long
+
+prompt:
+  template: v3_cot
+
+imbalance:
+  strategy: weighted_sampler
+
+retrieval:
+  enabled: true
+  k: 10                  # bi-encoder casts a wider net
+  use_reranker: true
+  rerank_k: 5            # cross-encoder sharpens to top-5
+  bi_encoder: sentence-transformers/all-MiniLM-L6-v2
+  cross_encoder: cross-encoder/ms-marco-MiniLM-L-6-v2
+  chunk_size: 512
+  chunk_overlap: 64
+
+lora:
+  r: 32                  # 2x capacity vs default
+  lora_alpha: 32
+
+train:
+  learning_rate: 1.0e-4  # halved for the longer run
+
+inference:
+  max_new_tokens: 64

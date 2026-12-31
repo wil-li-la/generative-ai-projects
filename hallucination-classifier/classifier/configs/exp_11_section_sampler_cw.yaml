@@ -1,0 +1,51 @@
+# exp_11: section-boost evidence with moderate minority oversampling.
+#
+# exp_10 trains on the best retrieval recipe using loss-only class weights.
+# This variant adds a smoothed weighted sampler, mainly to improve Temporal
+# recall without fully balancing the tiny minority classes every epoch.
+run:
+  name: exp_11_section_sampler_cw
+
+prompt:
+  template: v4_disambig
+
+imbalance:
+  strategy: class_weights_sampler
+  sample_weights_alpha: 0.35
+  class_weights_alpha: 0.30
+
+retrieval:
+  enabled: true
+  method: dense
+  k: 20
+  use_reranker: true
+  rerank_k: 5
+  bi_encoder: sentence-transformers/all-MiniLM-L6-v2
+  cross_encoder: cross-encoder/ms-marco-MiniLM-L-6-v2
+  chunk_size: 512
+  chunk_overlap: 64
+  chunker: char
+  section_boost: 1.0
+
+lora:
+  r: 32
+  lora_alpha: 32
+
+train:
+  learning_rate: 1.0e-4
+  max_steps: 6000
+  num_train_epochs: 4
+  per_device_train_batch_size: 2
+  per_device_eval_batch_size: 4
+  gradient_accumulation_steps: 2
+  warmup_ratio: 0.05
+  eval_strategy: false
+  save_strategy: false
+  load_best_model_at_end: false
+  logging_steps: 100
+
+model:
+  max_seq_length: 2048
+
+inference:
+  max_new_tokens: 96

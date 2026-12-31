@@ -1,0 +1,11 @@
+# Training + generation (CUDA 12.8 build of torch; install from the PyTorch index)
+torch==2.11.0
+torchvision==0.26.0
+numpy==2.4.4
+pillow==12.2.0
+tqdm==4.67.3
+# Local evaluation only (FID + CLIP-T); not needed for generation
+scipy==1.17.1
+open_clip_torch==3.3.0
+pytorch-fid==0.3.0   # FID extractor that matches the provided reference stats
+pytest>=8.0

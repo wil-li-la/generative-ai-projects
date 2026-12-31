@@ -1,0 +1,39 @@
+# Bundle of four changes on top of exp_06 (best = 0.5399):
+#   - prompt v4_disambig (explicit Entity-vs-AF-vs-Overgen rules)
+#   - class_weights imbalance (softer than weighted_sampler)
+#   - 6000 training steps (2x exp_06)
+#   - subprocess post-train inference (avoids unsloth contamination)
+#
+# Hypothesis: Entity F1 is the bottleneck. v4 teaches the model to distinguish
+# Entity from neighboring classes; class_weights addresses minority precision
+# (Number 0.33, Temporal 0.18) without weighted_sampler's over-correction;
+# longer training lets the model fit the new prompt format.
+run:
+  name: exp_07_disambig_classw_long
+
+prompt:
+  template: v4_disambig
+
+imbalance:
+  strategy: class_weights
+  class_weights_alpha: 0.5    # sqrt-inv-freq
+
+retrieval:
+  enabled: true
+  k: 10
+  use_reranker: true
+  rerank_k: 5
+  bi_encoder: sentence-transformers/all-MiniLM-L6-v2
+  cross_encoder: cross-encoder/ms-marco-MiniLM-L-6-v2
+  chunk_size: 512
+  chunk_overlap: 64
+
+lora:
+  r: 32
+  lora_alpha: 32
+
+train:
+  learning_rate: 1.0e-4
+
+inference:
+  max_new_tokens: 96          # v4 has longer rationale

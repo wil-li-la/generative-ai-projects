@@ -1,0 +1,28 @@
+# exp_03 (CoT + weighted_sampler + 1500 steps) but with retrieval ON.
+# Bi-encoder pulls top-5 chunks of the paper that match the review sentence,
+# vs exp_03's "first 2000 chars" truncation. Hypothesis: focused chunks fix
+# Entity-class confusion (currently F1 0.46) by giving the model relevant
+# noun-phrase context to compare against.
+#
+# Total evidence size: k * chunk_size = 5 * 512 = 2560 chars (close to exp_03's
+# 2000 cap), so we keep max_seq_length=2048 and avoid the dilution that hurt
+# exp_04.
+run:
+  name: exp_05_retrieval
+
+prompt:
+  template: v3_cot
+
+imbalance:
+  strategy: weighted_sampler
+
+retrieval:
+  enabled: true
+  k: 5
+  bi_encoder: sentence-transformers/all-MiniLM-L6-v2
+  use_reranker: false
+  chunk_size: 512
+  chunk_overlap: 64
+
+inference:
+  max_new_tokens: 64

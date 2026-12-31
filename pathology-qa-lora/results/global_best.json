@@ -1,0 +1,9 @@
+{
+  "best_val_accuracy": 0.765,
+  "best_epoch": 4,
+  "run_id": "j8go1nq2",
+  "checkpoint_dir": "saved_models/global_best_checkpoint",
+  "prompt_mode": "few_shot",
+  "seed": 123,
+  "updated_at_utc": "2026-03-24T12:47:45.705588+00:00"
+}

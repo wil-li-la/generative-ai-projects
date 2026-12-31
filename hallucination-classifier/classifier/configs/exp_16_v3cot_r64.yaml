@@ -1,0 +1,45 @@
+# exp_16: r=64 + v3_cot prompt for diversity vs exp_12's v4_disambig.
+# Keeps exp_12's retrieval recipe and class_weights to make adapter-vs-adapter
+# differences attributable to the prompt only.
+run:
+  name: exp_16_v3cot_r64
+
+prompt:
+  template: v3_cot
+
+imbalance:
+  strategy: class_weights
+  class_weights_alpha: 0.5
+
+retrieval:
+  enabled: true
+  k: 10
+  use_reranker: true
+  rerank_k: 5
+  bi_encoder: sentence-transformers/all-MiniLM-L6-v2
+  cross_encoder: cross-encoder/ms-marco-MiniLM-L-6-v2
+  chunk_size: 512
+  chunk_overlap: 64
+
+lora:
+  r: 64
+  lora_alpha: 64
+
+train:
+  learning_rate: 7.0e-5
+  max_steps: 8000
+  num_train_epochs: 6
+  per_device_train_batch_size: 2
+  per_device_eval_batch_size: 4
+  gradient_accumulation_steps: 2
+  warmup_ratio: 0.05
+  eval_strategy: false
+  save_strategy: false
+  load_best_model_at_end: false
+  logging_steps: 100
+
+model:
+  max_seq_length: 2048
+
+inference:
+  max_new_tokens: 96

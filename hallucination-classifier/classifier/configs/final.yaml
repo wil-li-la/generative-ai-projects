@@ -1,0 +1,52 @@
+# Final config: exp_12_r64_lr7e5_long adapter + B_section_boost
+# retrieval at inference. Dev Macro F1 0.6370.
+run:
+  name: final
+  seed: 3407
+
+data:
+  data_dir: ../data
+  cache_dir: ../cache
+  parser: pypdf
+
+prompt:
+  template: v4_disambig
+
+model:
+  model_name: unsloth/Qwen2.5-3B-Instruct-bnb-4bit
+  max_seq_length: 2048
+  load_in_4bit: true
+
+lora:
+  r: 64
+  lora_alpha: 64
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+
+# Retrieval: B_section_boost variant (dev Macro F1 0.6370 vs 0.6367 plain).
+retrieval:
+  enabled: true
+  method: dense
+  k: 20
+  use_reranker: true
+  rerank_k: 5
+  bi_encoder: sentence-transformers/all-MiniLM-L6-v2
+  cross_encoder: cross-encoder/ms-marco-MiniLM-L-6-v2
+  chunk_size: 512
+  chunk_overlap: 64
+  chunker: char
+  section_boost: 1.0
+
+inference:
+  adapter_path: ./adapter_checkpoint
+  prediction_out: ./predictions.csv
+  batch_size: 4               # the recipe used for the recorded result
+  num_beams: 1
+  max_new_tokens: 96
+  do_sample: false

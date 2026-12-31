@@ -1,0 +1,20 @@
+# Enough to run all tests and draw the charts on a CPU.
+torch
+torchvision
+transformers
+peft
+datasets
+sentence-transformers
+rank-bm25
+rouge-score
+scikit-learn
+pandas
+numpy
+omegaconf
+pypdf
+pyyaml
+pillow
+matplotlib
+python-dotenv
+wandb
+pytest

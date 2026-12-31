@@ -1,0 +1,39 @@
+# exp_09: evidence-grounded training targets.
+#
+# Theory: exp_07 trained on completion = "Final Answer: X" (~6 tokens). Model
+# learned shortcuts from review surface features and never had to attend to
+# the evidence region. exp_09 adds an evidence quote to the target — to predict
+# those quote tokens the model MUST cross-attend to the evidence in the prompt.
+# The quote is a deterministic slice of the top-1 retrieved chunk (no LLM
+# synthesis); supervision still comes only from train.csv labels.
+#
+# Inherits exp_07's setup: retrieval+rerank, r=32, 6000 steps, class_weights.
+run:
+  name: exp_09_grounded
+
+prompt:
+  template: v6_grounded
+
+imbalance:
+  strategy: class_weights
+  class_weights_alpha: 0.5
+
+retrieval:
+  enabled: true
+  k: 10
+  use_reranker: true
+  rerank_k: 5
+  bi_encoder: sentence-transformers/all-MiniLM-L6-v2
+  cross_encoder: cross-encoder/ms-marco-MiniLM-L-6-v2
+  chunk_size: 512
+  chunk_overlap: 64
+
+lora:
+  r: 32
+  lora_alpha: 32
+
+train:
+  learning_rate: 1.0e-4
+
+inference:
+  max_new_tokens: 96

@@ -1,0 +1,5 @@
+{"epoch": 1, "train_loss": 0.311605, "val_loss": 0.283483, "val_accuracy": 0.655}
+{"epoch": 2, "train_loss": 0.224765, "val_loss": 0.268699, "val_accuracy": 0.695}
+{"epoch": 3, "train_loss": 0.160884, "val_loss": 0.281019, "val_accuracy": 0.73}
+{"epoch": 4, "train_loss": 0.112074, "val_loss": 0.316517, "val_accuracy": 0.715}
+{"epoch": 5, "train_loss": 0.077642, "val_loss": 0.407537, "val_accuracy": 0.77}

@@ -1,0 +1,65 @@
+run_id,name,timestamp,git_sha,evidence_ta,formula,evidence_local,correctness,top_k,generator_k,candidate_k,rerank_alpha,bm25,multiquery,duration_s,notes
+2026-04-19-001-D_full,D_full,2026-04-19T17:11:23,dfb72e1,0.45864,coverage,,,7,3,30,0.5,True,True,85.6,"hybrid default: top_k=7, BM25, multi-query, rerank"
+2026-04-19-002-k3,k3,2026-04-19T17:21:04,480adf1,0.39076,coverage,,,3,3,30,0.5,True,True,84.8,top_k sweep
+2026-04-19-003-k5,k5,2026-04-19T17:22:36,480adf1,0.42985,coverage,,,5,3,30,0.5,True,True,88.0,top_k sweep
+2026-04-19-004-k10,k10,2026-04-19T17:24:06,480adf1,0.47653,coverage,,,10,3,30,0.5,True,True,85.9,top_k sweep
+2026-04-19-005-k15,k15,2026-04-19T17:25:38,480adf1,0.51629,coverage,,,15,3,30,0.5,True,True,87.4,top_k sweep
+2026-04-19-006-k20,k20,2026-04-19T17:27:10,480adf1,0.54729,coverage,,,20,3,30,0.5,True,True,86.9,top_k sweep
+2026-04-19-007-k25,k25,2026-04-19T17:29:07,480adf1,0.5564,coverage,,,25,3,30,0.5,True,True,85.1,top_k sweep (extended)
+2026-04-19-008-k30,k30,2026-04-19T17:30:40,480adf1,0.5674,coverage,,,30,3,30,0.5,True,True,86.7,top_k sweep (extended)
+2026-04-19-009-k40,k40,2026-04-19T17:32:12,480adf1,0.56879,coverage,,,40,3,30,0.5,True,True,85.8,top_k sweep (extended)
+2026-04-19-010-k40_cand40,k40_cand40,2026-04-19T17:47:59,0c15479,0.57226,coverage,,,40,3,40,0.5,True,True,88.4,true k=40 with matching candidate pool
+2026-04-19-011-cand60,cand60,2026-04-19T17:51:10,0c15479,0.57505,coverage,,,40,3,60,0.5,True,True,96.6,top_k=40 widening candidate pool
+2026-04-19-012-cand100,cand100,2026-04-19T17:52:54,0c15479,0.57922,coverage,,,40,3,100,0.5,True,True,96.9,top_k=40 widening candidate pool
+2026-04-19-015-prec_k3,prec_k3,2026-04-19T17:57:10,0c15479,0.39461,coverage,,,3,3,30,0.5,False,False,62.4,"precision-friendly: dense+rerank only, top-k=3"
+2026-04-19-014-prec_k1_v2,prec_k1_v2,2026-04-19T17:59:24,0c15479,0.29524,coverage,,,1,1,30,0.5,False,False,59.9,"precision-friendly: dense+rerank only, top-k=1, gen-k=1"
+2026-04-19-015-prec_k2_v2,prec_k2_v2,2026-04-19T18:00:28,0c15479,0.35168,coverage,,,2,2,30,0.5,False,False,61.2,"precision-friendly: dense+rerank only, top-k=2, gen-k=2"
+2026-04-19-016-prec_k3_c450,prec_k3_c450,2026-04-19T18:02:43,0c15479,0.42386,coverage,,,3,3,30,0.5,False,False,67.5,"chunk 450/90, dense+rerank only, top-k=3"
+2026-04-19-017-prec_k1_c450,prec_k1_c450,2026-04-19T18:03:44,0c15479,0.33347,coverage,,,1,1,30,0.5,False,False,58.0,"chunk 450/90, dense+rerank only, top-k=1"
+2026-04-19-018-c150_k1_prec,c150_k1_prec,2026-04-19T18:11:58,0c15479,0.26296,coverage,,,1,1,30,0.5,False,False,58.4,chunk=150/10 k=1 dense+rerank
+2026-04-19-019-c150_k3_prec,c150_k3_prec,2026-04-19T18:12:58,0c15479,0.35392,coverage,,,3,3,30,0.5,False,False,57.7,chunk=150/10 k=3 dense+rerank
+2026-04-19-020-c150_k5_prec,c150_k5_prec,2026-04-19T18:13:59,0c15479,0.3971,coverage,,,5,3,30,0.5,False,False,58.0,chunk=150/10 k=5 dense+rerank
+2026-04-19-022-c225_k3_prec,c225_k3_prec,2026-04-19T18:15:02,0c15479,0.40067,coverage,,,3,3,30,0.5,False,False,56.6,chunk=225/20 k=3 dense+rerank
+2026-04-19-023-c225_k5_prec,c225_k5_prec,2026-04-19T18:16:09,0c15479,0.44993,coverage,,,5,3,30,0.5,False,False,63.6,chunk=225/20 k=5 dense+rerank
+2026-04-19-024-c300_k1_prec,c300_k1_prec,2026-04-19T18:17:08,0c15479,0.32196,coverage,,,1,1,30,0.5,False,False,55.3,chunk=300/30 k=1 dense+rerank
+2026-04-19-025-c300_k3_prec,c300_k3_prec,2026-04-19T18:18:18,0c15479,0.43444,coverage,,,3,3,30,0.5,False,False,67.1,chunk=300/30 k=3 dense+rerank
+2026-04-19-026-c300_k5_prec,c300_k5_prec,2026-04-19T18:19:33,0c15479,0.47692,coverage,,,5,3,30,0.5,False,False,71.3,chunk=300/30 k=5 dense+rerank
+2026-04-19-027-c225_k10_hyb,c225_k10_hyb,2026-04-19T18:20:53,0c15479,0.50691,coverage,,,10,3,30,0.5,True,True,77.0,chunk=225 k=10 full hybrid
+2026-04-19-028-c225_k20_hyb,c225_k20_hyb,2026-04-19T18:22:14,0c15479,0.56092,coverage,,,20,3,30,0.5,True,True,77.4,chunk=225 k=20 full hybrid
+2026-04-19-029-c225_k40_hyb,c225_k40_hyb,2026-04-19T18:23:44,0c15479,0.62409,coverage,,,40,3,40,0.5,True,True,84.8,chunk=225 k=40 full hybrid
+2026-04-19-030-c300_k10_hyb,c300_k10_hyb,2026-04-19T18:25:05,0c15479,0.52752,coverage,,,10,3,30,0.5,True,True,77.3,chunk=300 k=10 full hybrid
+2026-04-19-031-c300_k20_hyb,c300_k20_hyb,2026-04-19T18:26:27,0c15479,0.56362,coverage,,,20,3,30,0.5,True,True,77.7,chunk=300 k=20 full hybrid
+2026-04-19-032-c300_k40_hyb,c300_k40_hyb,2026-04-19T18:27:52,0c15479,0.64231,coverage,,,40,3,40,0.5,True,True,79.6,chunk=300 k=40 full hybrid
+2026-04-19-033-c450_k2_hybrid,c450_k2_hybrid,2026-04-19T19:11:07,8962141,0.38615,coverage,,,2,2,30,0.5,True,True,84.0,match submit_450/2 config on public set for formula check
+2026-04-19-034-c450_k3_hybrid,c450_k3_hybrid,2026-04-19T19:12:39,8962141,0.42185,coverage,,,3,3,30,0.5,True,True,88.9,match submit_450/3 config on public set for formula check
+2026-04-19-035-c450_k1_hybrid,c450_k1_hybrid,2026-04-19T19:15:53,373a732,0.35485,precision,,,1,1,30,0.5,True,True,103.0,c450 k=1 hybrid for comparison
+2026-04-19-036-dyn_t0.50,dyn_t0.50,2026-04-19T19:28:58,373a732,0.251,precision,,,40,3,40,0.5,True,True,84.1,"dynamic-K at threshold 0.50, c450 hybrid cap40"
+2026-04-19-037-dyn_t0.70,dyn_t0.70,2026-04-19T19:30:24,373a732,0.3028,precision,,,40,3,40,0.5,True,True,82.6,"dynamic-K at threshold 0.70, c450 hybrid cap40"
+2026-04-19-038-dyn_t0.80,dyn_t0.80,2026-04-19T19:31:50,373a732,0.3234,precision,,,40,3,40,0.5,True,True,83.3,"dynamic-K at threshold 0.80, c450 hybrid cap40"
+2026-04-19-039-dyn_t0.90,dyn_t0.90,2026-04-19T19:33:16,373a732,0.34013,precision,,,40,3,40,0.5,True,True,83.0,"dynamic-K at threshold 0.90, c450 hybrid cap40"
+2026-04-19-040-dyn_t0.95,dyn_t0.95,2026-04-19T19:34:46,373a732,0.34556,precision,,,40,3,40,0.5,True,True,86.4,"dynamic-K at threshold 0.95, c450 hybrid cap40"
+2026-04-19-041-c600_k1_hybrid,c600_k1_hybrid,2026-04-19T21:57:12,6838867,0.32328,precision,,,1,1,30,0.5,True,True,82.9,c600 k=1 hybrid (match submit_600/1)
+2026-04-19-042-c600_k2_hybrid,c600_k2_hybrid,2026-04-19T21:58:38,6838867,0.26497,precision,,,2,2,30,0.5,True,True,83.0,c600 k=2 hybrid (match submit_600/2)
+2026-04-19-043-c600_k3_hybrid,c600_k3_hybrid,2026-04-19T22:00:06,6838867,0.24652,precision,,,3,3,30,0.5,True,True,85.1,c600 k=3 hybrid (match submit_600/3)
+2026-04-19-044-chunk100_k1,chunk100_k1,2026-04-19T22:08:51,6838867,0.25728,precision,,,1,1,30,0.5,False,False,67.5,chunk sweep k=1 dense+rr
+2026-04-19-045-chunk225_k1,chunk225_k1,2026-04-19T22:09:52,6838867,0.31404,precision,,,1,1,30,0.5,False,False,58.3,chunk sweep k=1 dense+rr
+2026-04-19-046-chunk400_k1,chunk400_k1,2026-04-19T22:10:53,6838867,0.3299,precision,,,1,1,30,0.5,False,False,58.1,chunk sweep k=1 dense+rr
+2026-04-19-047-chunk500_k1,chunk500_k1,2026-04-19T22:11:56,6838867,0.31117,precision,,,1,1,30,0.5,False,False,60.4,chunk sweep k=1 dense+rr
+2026-04-19-048-chunk425_k1,chunk425_k1,2026-04-19T22:14:19,6838867,0.32413,precision,,,1,1,30,0.5,False,False,58.7,fine chunk k=1
+2026-04-19-049-chunk475_k1,chunk475_k1,2026-04-19T22:15:22,6838867,0.32756,precision,,,1,1,30,0.5,False,False,60.2,fine chunk k=1
+2026-04-19-050-alpha0.0_c450_k1,alpha0.0_c450_k1,2026-04-19T22:16:25,6838867,0.35016,precision,,,1,1,30,0.0,False,False,60.1,alpha sweep k=1
+2026-04-19-051-alpha0.3_c450_k1,alpha0.3_c450_k1,2026-04-19T22:17:27,6838867,0.37557,precision,,,1,1,30,0.3,False,False,58.8,alpha sweep k=1
+2026-04-19-052-alpha0.7_c450_k1,alpha0.7_c450_k1,2026-04-19T22:18:28,6838867,0.36712,precision,,,1,1,30,0.7,False,False,58.3,alpha sweep k=1
+2026-04-19-053-alpha1.0_c450_k1,alpha1.0_c450_k1,2026-04-19T22:19:31,6838867,0.34758,precision,,,1,1,30,1.0,False,False,59.5,alpha sweep k=1
+2026-04-19-054-cand10_c450_k1,cand10_c450_k1,2026-04-19T22:20:25,6838867,0.37471,precision,,,1,1,10,0.5,False,False,51.5,candidate_k sweep k=1
+2026-04-19-055-cand50_c450_k1,cand50_c450_k1,2026-04-19T22:21:33,6838867,0.37063,precision,,,1,1,50,0.5,False,False,65.4,candidate_k sweep k=1
+2026-04-19-056-alpha0.20_c450_k1,alpha0.20_c450_k1,2026-04-19T22:24:03,6838867,0.38138,precision,,,1,1,30,0.2,False,False,59.8,fine alpha k=1
+2026-04-19-057-alpha0.25_c450_k1,alpha0.25_c450_k1,2026-04-19T22:25:05,6838867,0.37392,precision,,,1,1,30,0.25,False,False,59.0,fine alpha k=1
+2026-04-19-058-alpha0.35_c450_k1,alpha0.35_c450_k1,2026-04-19T22:26:07,6838867,0.37312,precision,,,1,1,30,0.35,False,False,59.4,fine alpha k=1
+2026-04-19-059-alpha0.40_c450_k1,alpha0.40_c450_k1,2026-04-19T22:27:10,6838867,0.37057,precision,,,1,1,30,0.4,False,False,59.9,fine alpha k=1
+2026-04-19-060-alpha0.3_c450_k2,alpha0.3_c450_k2,2026-04-19T22:28:13,6838867,0.30285,precision,,,2,2,30,0.3,False,False,60.2,alpha=0.3 at k=2
+2026-04-19-061-alpha0.3_c450_k3,alpha0.3_c450_k3,2026-04-19T22:29:17,6838867,0.27435,precision,,,3,3,30,0.3,False,False,61.0,alpha=0.3 at k=3
+2026-04-19-062-alpha0.10_c450_k1,alpha0.10_c450_k1,2026-04-19T22:31:33,6838867,0.37402,precision,,,1,1,30,0.1,False,False,59.4,fine alpha below 0.2
+2026-04-19-063-alpha0.15_c450_k1,alpha0.15_c450_k1,2026-04-19T22:32:35,6838867,0.39028,precision,,,1,1,30,0.15,False,False,59.4,fine alpha below 0.2
+2026-04-19-064-alpha0.12_c450_k1,alpha0.12_c450_k1,2026-04-19T22:34:12,6838867,0.38327,precision,,,1,1,30,0.12,False,False,59.3,confirm alpha peak
+2026-04-19-065-alpha0.17_c450_k1,alpha0.17_c450_k1,2026-04-19T22:35:15,6838867,0.38803,precision,,,1,1,30,0.17,False,False,60.2,confirm alpha peak

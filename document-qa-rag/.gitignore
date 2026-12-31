@@ -1,0 +1,4 @@
+runs/*
+!runs/summary.csv
+data/
+predictions*.json

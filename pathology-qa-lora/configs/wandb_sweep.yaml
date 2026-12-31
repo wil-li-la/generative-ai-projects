@@ -1,0 +1,29 @@
+program: main.py
+method: bayes
+metric:
+  name: val_accuracy
+  goal: maximize
+parameters:
+  epochs:
+    values: [4, 5, 6]
+  batch-size:
+    values: [4]
+  learning-rate:
+    min: 0.00001
+    max: 0.0002
+  prompt-mode:
+    values: ["few_shot", "cot"]
+  max-length:
+    values: [256, 384, 512]
+  seed:
+    values: [42, 123]
+command:
+  - ${env}
+  - ${interpreter}
+  - ${program}
+  - train-baseline
+  - --wandb-mode
+  - online
+  - --wandb-project
+  - pathology-qa
+  - ${args}

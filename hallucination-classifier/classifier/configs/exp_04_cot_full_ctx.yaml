@@ -1,0 +1,15 @@
+# exp_03 (CoT + weighted_sampler + 1500 steps) plus full default context.
+# Goal: lift Entity F1 by giving the model enough paper text to actually verify
+# noun phrases against. Hypothesis: Entity bleeds into AF/Overgen because the
+# 2000-char evidence window doesn't contain the entities being checked.
+run:
+  name: exp_04_cot_full_ctx
+
+prompt:
+  template: v3_cot
+
+imbalance:
+  strategy: weighted_sampler
+
+inference:
+  max_new_tokens: 64

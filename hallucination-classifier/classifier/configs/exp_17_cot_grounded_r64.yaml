@@ -1,0 +1,70 @@
+# exp_17: jina-embeddings-v3 + jina-reranker-v2 + CoT-grounded completion.
+#
+# Knob       | Choice                  | Why
+# -----------|-------------------------|------------------------------------------
+# prompt     | v4_disambig             | Best system prompt (Entity F1 0.46→0.66).
+# completion | rationale + Final Ans.  | Per-class deterministic CoT with a quoted
+#            | (with_evidence_rationale)  evidence snippet — gradient flow forces
+#            |                         | the model to attend to the evidence region.
+# imbalance  | class_weights α=0.5     | Sqrt-inverse-frequency.
+# bi-encoder | jina-embeddings-v3      | NEW: 570M params, top of MTEB at release,
+#            |                         | task-specific LoRA adapters for retrieval
+#            |                         | (query vs passage). 1024-dim embeddings.
+# reranker   | jina-reranker-v2-mlng   | NEW: ~278M XLM-RoBERTa cross-encoder,
+#            |                         | strong on academic text.
+# retrieval  | dense + section_boost   | Jina dense scoring → top-20 → Jina rerank
+#            | + char chunks           | → top-5. Section_boost = 1.0 keeps the
+#            |                         | proven inference-time win.
+# lora       | r=64, alpha=64          | Proven by exp_12 (+0.043 over r=32).
+# lr         | 7e-5, cosine            | Stable for r=64.
+# steps      | 10000                   | Longer because longer completions need it.
+# max_seq    | 2048                    | ~600 evidence + ~300 sys + ~80 rationale
+#            |                         | + ~10 final ≈ 1000 tokens.
+run:
+  name: exp_17_cot_grounded_r64
+
+prompt:
+  template: v4_disambig
+  with_evidence_rationale: true   # populate rationale in completion target
+
+imbalance:
+  strategy: class_weights
+  class_weights_alpha: 0.5
+
+retrieval:
+  enabled: true
+  method: dense
+  k: 20                           # cast wider net before reranking
+  use_reranker: true
+  rerank_k: 5
+  bi_encoder: jinaai/jina-embeddings-v3
+  cross_encoder: jinaai/jina-reranker-v2-base-multilingual
+  chunker: char
+  chunk_size: 512
+  chunk_overlap: 64
+  section_boost: 1.0              # promote section-header-matching chunks
+
+lora:
+  r: 64
+  lora_alpha: 64
+
+train:
+  learning_rate: 7.0e-5
+  max_steps: 10000
+  num_train_epochs: 8
+  per_device_train_batch_size: 2
+  per_device_eval_batch_size: 4
+  gradient_accumulation_steps: 2
+  warmup_ratio: 0.05
+  eval_strategy: false
+  save_strategy: false
+  load_best_model_at_end: false
+  logging_steps: 100
+
+model:
+  max_seq_length: 2048
+
+inference:
+  # Bigger budget at inference because the model now generates a real reasoning
+  # trace before "Final Answer:" — 96 tokens is no longer enough.
+  max_new_tokens: 200

@@ -1,0 +1,27 @@
+[
+    {
+        "concept": "Attribution Failure",
+        "concept_desc": "Credits a statement to the wrong source, or states something as fact when it needs a source and has none.",
+        "id": 0
+    },
+    {
+        "concept": "Entity",
+        "concept_desc": "A name or noun phrase (model, dataset, method, term) is swapped, wrong, or added, compared with the paper.",
+        "id": 1
+    },
+    {
+        "concept": "Number",
+        "concept_desc": "A number (score, year, size, count) differs from the paper.",
+        "id": 2
+    },
+    {
+        "concept": "Overgeneralization",
+        "concept_desc": "Starts from something true in the paper, but claims more than the evidence covers.",
+        "id": 3
+    },
+    {
+        "concept": "Temporal",
+        "concept_desc": "Tense, certainty (might / will), or time does not match the paper.",
+        "id": 4
+    }
+]

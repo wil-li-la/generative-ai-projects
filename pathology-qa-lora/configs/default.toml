@@ -1,0 +1,44 @@
+[prepare_data]
+source_dataset = "dataset/dataset.csv"
+source_benchmark = "dataset/benchmark.csv"
+seed = 42
+
+[train_baseline]
+model_name = "meta-llama/Llama-3.2-1B-Instruct"
+prompt_mode = "zero_shot"
+train_path = "dataset/train.csv"
+val_path = "dataset/val.csv"
+epochs = 1
+batch_size = 2
+learning_rate = 0.0002
+max_length = 384
+seed = 42
+eval_max_samples = 200
+metrics_path = "saved_models/metrics.jsonl"
+best_checkpoint_dir = "saved_models/best_checkpoint"
+global_best_checkpoint_dir = "saved_models/global_best_checkpoint"
+global_best_info_path = "saved_models/global_best.json"
+wandb_project = "pathology-qa"
+wandb_mode = "auto"
+
+[evaluate]
+model_name = "meta-llama/Llama-3.2-1B-Instruct"
+prompt_mode = "zero_shot"
+data_path = "dataset/val.csv"
+checkpoint_dir = "saved_models/global_best_checkpoint"
+global_best_info_path = "saved_models/global_best.json"
+prefer_global_best = true
+save_predictions = "saved_models/eval_predictions.csv"
+
+[predict_benchmark]
+model_name = "meta-llama/Llama-3.2-1B-Instruct"
+prompt_mode = "zero_shot"
+benchmark_path = "dataset/benchmark.csv"
+checkpoint_dir = "saved_models/global_best_checkpoint"
+global_best_info_path = "saved_models/global_best.json"
+prefer_global_best = true
+output_path = "saved_models/benchmark_predictions.csv"
+
+[plot_metrics]
+metrics_path = "saved_models/metrics.jsonl"
+output_path = "saved_models/training_curves.png"

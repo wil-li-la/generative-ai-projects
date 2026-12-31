@@ -1,0 +1,48 @@
+# exp_13: exp_12 capacity with a mild minority sampler.
+#
+# exp_12 improved overall dev F1 with r64/low-LR training. exp_11 showed that
+# heavy section-evidence sampling hurt majority classes, so this keeps exp_12's
+# retrieval recipe and applies only a gentle sampler/class-weight mix.
+run:
+  name: exp_13_r64_mild_sampler
+
+prompt:
+  template: v4_disambig
+
+imbalance:
+  strategy: class_weights_sampler
+  sample_weights_alpha: 0.20
+  class_weights_alpha: 0.45
+
+retrieval:
+  enabled: true
+  k: 10
+  use_reranker: true
+  rerank_k: 5
+  bi_encoder: sentence-transformers/all-MiniLM-L6-v2
+  cross_encoder: cross-encoder/ms-marco-MiniLM-L-6-v2
+  chunk_size: 512
+  chunk_overlap: 64
+
+lora:
+  r: 64
+  lora_alpha: 64
+
+train:
+  learning_rate: 7.0e-5
+  max_steps: 8000
+  num_train_epochs: 6
+  per_device_train_batch_size: 2
+  per_device_eval_batch_size: 4
+  gradient_accumulation_steps: 2
+  warmup_ratio: 0.05
+  eval_strategy: false
+  save_strategy: false
+  load_best_model_at_end: false
+  logging_steps: 100
+
+model:
+  max_seq_length: 2048
+
+inference:
+  max_new_tokens: 96

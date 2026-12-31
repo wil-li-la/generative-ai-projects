@@ -1,0 +1,44 @@
+# Same as exp_07 but with two changes targeting the failure analysis findings:
+#   1. v5_disambig_traps prompt — 6 hard-case studies that explicitly teach
+#      the model to classify by what's WRONG vs what's MENTIONED. Targets
+#      the AF↔Entity (194 cases) and Entity↔Overgen (169 cases) confusions.
+#   2. class_weights_alpha=0.7 (up from 0.5) — more aggressive minority
+#      weighting. Temporal recall is 20% in exp_07; α=0.7 boosts its weight
+#      from 2.96 to 4.67. Aim: 35-40% Temporal recall without crashing
+#      majority precision.
+#
+# max_seq_length bumped to 3072 because v5 system prompt is ~972 tokens
+# (vs v4's ~250). Total prompt with retrieval ≈ 1900 tokens; 3072 leaves
+# headroom against the truncation_side=left clipping the trap examples.
+run:
+  name: exp_08_v5traps_alpha07
+
+prompt:
+  template: v5_disambig_traps
+
+imbalance:
+  strategy: class_weights
+  class_weights_alpha: 0.7
+
+retrieval:
+  enabled: true
+  k: 10
+  use_reranker: true
+  rerank_k: 5
+  bi_encoder: sentence-transformers/all-MiniLM-L6-v2
+  cross_encoder: cross-encoder/ms-marco-MiniLM-L-6-v2
+  chunk_size: 512
+  chunk_overlap: 64
+
+lora:
+  r: 32
+  lora_alpha: 32
+
+train:
+  learning_rate: 1.0e-4
+
+model:
+  max_seq_length: 3072
+
+inference:
+  max_new_tokens: 64
